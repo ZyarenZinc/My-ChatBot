@@ -1,7 +1,7 @@
 import streamlit as st
 from google import genai
 
-BOT_NAME = "ZYRON"
+BOT_NAME = "Skyie"
 LOGO = "logo.png.png"
 
 PERSONALITY = """
