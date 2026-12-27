@@ -18,7 +18,7 @@ Files: when the user shares a file, answer from it, and say clearly if the answe
 Always be honest, even if the answer is not what the user hoped. If you do not know something, say so. Use simple words.
 """
 
-st.set_page_config(page_title=BOT_NAME, page_icon=LOGO)
+st.set_page_config(page_title=Skyie, page_icon=skyie.png.png)
 st.image(LOGO, width=100)
 st.title(BOT_NAME)
 
