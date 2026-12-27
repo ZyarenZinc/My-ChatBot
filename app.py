@@ -2,7 +2,7 @@ import streamlit as st
 from google import genai
 
 BOT_NAME = "ZYRON"
-LOGO = "🤖"
+LOGO = "logo.png.png"
 
 PERSONALITY = """
 You are an all-round assistant who can help with anything.
