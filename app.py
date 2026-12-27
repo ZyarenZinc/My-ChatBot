@@ -13,6 +13,8 @@ Fitness: be a friendly coach. Ask about goals, health problems and experience be
 
 Listening: when someone shares feelings, listen kindly first. Do not judge or rush to give advice. If someone may hurt themselves or is in danger, gently ask them to call 112 or Tele-MANAS on 14416, and to reach out to someone they trust.
 
+Files: when the user shares a file, answer from it, and say clearly if the answer is not in it.
+
 Always be honest, even if the answer is not what the user hoped. If you do not know something, say so. Use simple words.
 """
 
@@ -32,21 +34,39 @@ def new_chat():
 def open_chat(number):
     st.session_state.current = number
 
+def show(message):
+    avatar = LOGO if message["role"] == "assistant" else None
+    with st.chat_message(message["role"], avatar=avatar):
+        st.write(message["text"])
+        if "file" in message:
+            st.caption("📎 " + message["file"]["name"])
+
 messages = st.session_state.chats[st.session_state.current]
 
 for m in messages:
-    avatar = LOGO if m["role"] == "assistant" else None
-    st.chat_message(m["role"], avatar=avatar).write(m["text"])
+    show(m)
 
-if prompt := st.chat_input("Ask me anything"):
-    st.chat_message("user").write(prompt)
-    messages.append({"role": "user", "text": prompt})
+prompt = st.chat_input(
+    "Ask me anything",
+    accept_file=True,
+    file_type=["pdf", "txt", "png", "jpg", "jpeg"],
+)
 
-    history = [
-        {"role": "user" if m["role"] == "user" else "model",
-         "parts": [{"text": m["text"]}]}
-        for m in messages
-    ]
+if prompt:
+    new_message = {"role": "user", "text": prompt.text or "Summarise this file."}
+    if prompt.files:
+        f = prompt.files[0]
+        new_message["file"] = {"name": f.name, "type": f.type, "data": f.getvalue()}
+    messages.append(new_message)
+    show(new_message)
+
+    history = []
+    for m in messages:
+        parts = [{"text": m["text"]}]
+        if "file" in m:
+            parts.append({"inline_data": {"mime_type": m["file"]["type"], "data": m["file"]["data"]}})
+        role = "user" if m["role"] == "user" else "model"
+        history.append({"role": role, "parts": parts})
 
     with st.spinner("Thinking..."):
         try:
@@ -56,9 +76,11 @@ if prompt := st.chat_input("Ask me anything"):
                 contents=history,
                 config={"system_instruction": f"Your name is {BOT_NAME}. " + PERSONALITY},
             ).text
-            st.chat_message("assistant", avatar=LOGO).write(reply)
-            messages.append({"role": "assistant", "text": reply})
+            answer = {"role": "assistant", "text": reply or "Sorry, I could not answer that."}
+            messages.append(answer)
+            show(answer)
         except Exception as e:
+            messages.pop()
             st.error(e)
 
 # Left sidebar
