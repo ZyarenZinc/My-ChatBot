@@ -16,9 +16,8 @@ Listening: when someone shares feelings, listen kindly first. Do not judge or ru
 Always be honest, even if the answer is not what the user hoped. If you do not know something, say so. Use simple words.
 """
 
-st.set_page_config(page_title=BOT_NAME, page_icon=LOGO)
-st.title(f"{LOGO} {BOT_NAME}")
-
+st.image(LOGO, width=100)
+st.title(BOT_NAME)
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
